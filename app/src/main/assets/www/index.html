@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Pecel Lele Life Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Main Isometric Game Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- SPLASH SCREEN -->
+  <div id="splashScreen" class="screen active">
+    <div class="splash-inner">
+      <div class="logo-3d">
+        <div class="logo-top">PECEL LELE</div>
+        <div class="logo-mid">LIFE</div>
+        <div class="logo-sub">SIMULATOR</div>
+      </div>
+      <div class="splash-badge">🐟 Sambal Terasi Lamongan Edition 🌶️</div>
+      <div class="splash-tap">Ketuk layar untuk melanjutkan</div>
+    </div>
+  </div>
+
+  <!-- MAIN MENU SCREEN -->
+  <div id="mainMenu" class="screen">
+    <div class="menu-gradient"></div>
+    <div class="menu-left">
+      <div class="logo-3d logo-small">
+        <div class="logo-top">PECEL LELE</div>
+        <div class="logo-mid">LIFE</div>
+        <div class="logo-sub">SIMULATOR</div>
+      </div>
+
+      <button id="btnContinue" class="menu-btn primary">
+        <span class="btn-title">LANJUTKAN</span>
+        <span id="saveSummary" class="btn-sub">Lapak Pecel Lele Berkah • Hari 1 • Rp150.000 • Level 1</span>
+      </button>
+      <button id="btnNewGame" class="menu-btn">MULAI BARU</button>
+      <button id="btnSettings" class="menu-btn">PENGATURAN</button>
+      <button id="btnGuide" class="menu-btn">PANDUAN MAIN</button>
+      <button id="btnExit" class="menu-btn danger-subtle">KELUAR</button>
+    </div>
+
+    <div class="menu-right-badge">
+      <div class="studio-card">
+        <div class="studio-icon">🐟🔥</div>
+        <div class="studio-name">LAMONGAN<br/><span>STUDIO</span></div>
+        <div class="studio-ver">Versi 1.0 • Android Edition</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="gameHud" class="hidden">
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <div class="hud-card clock-card">
+        <div id="hudTime" class="clock-time">05.00</div>
+        <div id="hudDate" class="clock-date">Kamis, 16 Jan</div>
+      </div>
+
+      <div class="hud-card stats-card" id="btnEnergyClick" title="Klik untuk ngopi atau makan">
+        <div class="stat-row">
+          <span class="stat-label">Reputasi</span>
+          <span id="hudStars" class="stars">★★★☆☆</span>
+          <span id="hudRepVal" class="rep-val">3.0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Energi</span>
+          <div class="energy-bar-bg">
+            <div id="hudEnergyBar" class="energy-bar-fill" style="width:100%"></div>
+          </div>
+          <span id="hudEnergyText" class="energy-pct">100%</span>
+        </div>
+      </div>
+
+      <div class="hud-card loc-card">
+        <div class="loc-icon">📍</div>
+        <div>
+          <div class="loc-sub">Lokasi</div>
+          <div id="hudLocation" class="loc-name">Rumah Mas Joko</div>
+        </div>
+      </div>
+
+      <div class="hud-card level-card">
+        <div class="lvl-badge" id="hudLevelNum">1</div>
+        <div class="lvl-info">
+          <div class="lvl-title">LEVEL LAPAK</div>
+          <div class="xp-bar-bg"><div id="hudXpBar" class="xp-bar-fill" style="width:10%"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-card money-card">
+        <div id="hudMoney" class="money-val">Rp150.000</div>
+        <div id="hudStallStatus" class="stall-chip closed">TENDA TUTUP</div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnToggleSound" class="icon-pill" aria-label="Suara">🔊</button>
+        <button id="btnPauseMenu" class="icon-pill" aria-label="Menu">☰</button>
+      </div>
+    </div>
+
+    <!-- TOP NOTIFICATION TOAST (Wasap / Energy Warning) -->
+    <div id="topToast" class="top-toast hidden">
+      <div id="toastIcon" class="toast-icon">💬</div>
+      <div class="toast-body">
+        <div id="toastTitle" class="toast-title">GRUP WARGA RT 05</div>
+        <div id="toastMsg" class="toast-msg">Assalamualaikum, Mas Joko! Kapan buka pecel lele lagi?</div>
+      </div>
+    </div>
+
+    <!-- LEFT MISSION PANEL -->
+    <div id="missionPanel" class="side-panel left-panel">
+      <div class="panel-header" id="toggleMissionBtn">
+        <span>📋 MISI</span>
+        <span id="missionCount" class="panel-counter">0/5</span>
+      </div>
+      <div id="missionList" class="panel-body"></div>
+    </div>
+
+    <!-- RIGHT SIDE-JOB PANEL -->
+    <div id="sideJobPanel" class="side-panel right-panel">
+      <div class="panel-header" id="toggleSideJobBtn">
+        <span>💼 KERJA SAMPINGAN</span>
+        <span class="panel-chevron">▾</span>
+      </div>
+      <div id="sideJobList" class="panel-body"></div>
+    </div>
+
+    <!-- BOTTOM LEFT: VIRTUAL ANALOG JOYSTICK -->
+    <div id="joystickZone" class="joystick-zone">
+      <div id="joystickBase" class="joystick-base">
+        <div id="joystickKnob" class="joystick-knob"></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM CENTER: LAPAK QUICK BAR (Visible at Lapak Pecel Lele) -->
+    <div id="lapakBar" class="lapak-bar hidden">
+      <button class="lapak-btn accent" id="btnToggleTent">
+        <span class="lb-ico">⛺</span>
+        <span id="lblToggleTent" class="lb-txt">BUKA TENDA</span>
+      </button>
+      <button class="lapak-btn" data-phone-app="promosi">
+        <span class="lb-ico">📢</span>
+        <span class="lb-txt">PROMOSI</span>
+      </button>
+      <button class="lapak-btn" data-phone-app="belanja">
+        <span class="lb-ico">🐟</span>
+        <span class="lb-txt">STOK</span>
+        <span id="badgeLowStock" class="mini-badge hidden">!</span>
+      </button>
+      <button class="lapak-btn" data-phone-app="menu">
+        <span class="lb-ico">🏷️</span>
+        <span class="lb-txt">ATUR MENU</span>
+      </button>
+      <button class="lapak-btn" data-phone-app="upgrade">
+        <span class="lb-ico">🛠️</span>
+        <span class="lb-txt">UPGRADE</span>
+      </button>
+      <button class="lapak-btn" data-phone-app="kas">
+        <span class="lb-ico">📒</span>
+        <span class="lb-txt">BUKU KAS</span>
+      </button>
+    </div>
+
+    <!-- BOTTOM RIGHT: CONTEXT ACTION + PHONE ICON -->
+    <div class="bottom-right-controls">
+      <button id="btnContextAction" class="context-action-btn hidden">
+        <span id="contextIcon">⚡</span>
+        <span id="contextLabel">Tidur</span>
+      </button>
+
+      <button id="btnOpenPhone" class="phone-trigger" aria-label="Buka HP">
+        <div class="phone-mini-screen">
+          <div class="phone-mini-grid">
+            <span style="background:#22c55e"></span>
+            <span style="background:#f59e0b"></span>
+            <span style="background:#3b82f6"></span>
+            <span style="background:#ef4444"></span>
+          </div>
+          <div class="phone-mini-label">HP</div>
+        </div>
+        <span id="phoneBadge" class="phone-badge">2</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- DIALOG BOX (Bottom) -->
+  <div id="dialogBox" class="dialog-overlay hidden">
+    <div class="dialog-card">
+      <div id="dialogAvatar" class="dialog-avatar">👨🏽</div>
+      <div class="dialog-content">
+        <div id="dialogSpeaker" class="dialog-speaker">Mas Joko</div>
+        <div id="dialogText" class="dialog-text">Alhamdulillah, pagi yang cerah! Waktunya belanja lele segar dan siapkan sambal terasi.</div>
+        <div class="dialog-next">KLIK UNTUK LANJUT ▸</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SMARTPHONE OVERLAY (HP Mas Joko) -->
+  <div id="phoneModal" class="modal-backdrop hidden">
+    <div class="smartphone-frame">
+      <div class="sp-notch"></div>
+      <div class="sp-status">
+        <span id="spTime">05.01</span>
+        <span>📶 4G • 🔋 88%</span>
+      </div>
+      <div class="sp-header">
+        <div id="spDate" class="sp-date">KAMIS, 16 JANUARI • HARI 1</div>
+        <div id="spBalance" class="sp-balance">Rp150.000</div>
+        <div id="spLevel" class="sp-level">LEVEL LAPAK 1 • DANA+ Rp0</div>
+      </div>
+
+      <!-- Phone Screen Body (Home Grid OR Active App) -->
+      <div id="spBody" class="sp-body"></div>
+
+      <div class="sp-nav">
+        <button id="spBack" class="sp-nav-btn">KEMBALI</button>
+        <button id="spHome" class="sp-nav-btn primary">BERANDA</button>
+        <button id="spClose" class="sp-nav-btn danger">TUTUP HP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COOKING & SERVING MINI-GAME MODAL -->
+  <div id="cookModal" class="modal-backdrop hidden">
+    <div class="cook-card">
+      <div class="cook-header">
+        <div class="cook-customer">
+          <div id="cookCustAvatar" class="cook-avatar">🧑🏽</div>
+          <div>
+            <div id="cookCustName" class="cook-cust-name">Mas Budi</div>
+            <div id="cookOrderText" class="cook-order">Pesan: Pecel Lele + Nasi + Es Teh</div>
+          </div>
+        </div>
+        <button id="btnCloseCook" class="close-x">✕</button>
+      </div>
+
+      <div class="cook-steps">
+        <div id="stepFry" class="cook-step active">
+          <div class="step-title">1. GORENG LAUK DI WAJAN</div>
+          <div class="fry-pan">
+            <div class="oil-ring"></div>
+            <div id="fryItemEmoji" class="fry-emoji">🐟</div>
+            <div id="frySizzle" class="sizzle-fx">🔥🔥🔥</div>
+          </div>
+          <div class="progress-track"><div id="fryProgress" class="progress-fill orange" style="width:0%"></div></div>
+          <button id="btnFryTap" class="action-big orange">🍳 GORENG! (Ketuk Cepat)</button>
+        </div>
+
+        <div id="stepSambal" class="cook-step">
+          <div class="step-title">2. ULEK SAMBAL TERASI</div>
+          <div class="cobek-box">
+            <div id="cobekEmoji" class="cobek-emoji">🌶️🍅</div>
+            <div id="ulekCount" class="ulek-label">0 / 3 Ulekan</div>
+          </div>
+          <button id="btnUlekTap" class="action-big red" disabled>🪨 ULEK SAMBAL!</button>
+        </div>
+
+        <div id="stepServe" class="cook-step">
+          <div class="step-title">3. SAJIKAN KE LESEHAN</div>
+          <div class="plate-preview">
+            <div class="plate-emoji">🍽️🐟🌶️🥬</div>
+            <div id="servePricePreview" class="serve-price">Total: Rp22.000</div>
+          </div>
+          <button id="btnServeDone" class="action-big green" disabled>✅ ANTAR PESANAN!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK ENERGY (NGOPI / MAKAN) MODAL -->
+  <div id="energyModal" class="modal-backdrop hidden">
+    <div class="popup-card">
+      <div class="popup-head">
+        <h3>☕ Isi Energi Mas Joko</h3>
+        <button class="close-x" id="btnCloseEnergy">✕</button>
+      </div>
+      <p class="popup-desc">Energi rendah bikin jalan pelan dan gak kuat ngulek sambal. Ngopi dulu atau tidur di rumah!</p>
+      <div class="popup-list">
+        <div class="popup-item">
+          <div>
+            <strong>☕ Kopi Hitam Sachet</strong>
+            <div class="sub">+25% Energi</div>
+          </div>
+          <button class="buy-pill" data-snack="kopi">Rp4.000</button>
+        </div>
+        <div class="popup-item">
+          <div>
+            <strong>🍚 Nasi Uduk Telur Balado</strong>
+            <div class="sub">+50% Energi</div>
+          </div>
+          <button class="buy-pill" data-snack="nasiuduk">Rp10.000</button>
+        </div>
+        <div class="popup-item">
+          <div>
+            <strong>🥤 Es Teh + Gorengan Komplit</strong>
+            <div class="sub">+35% Energi</div>
+          </div>
+          <button class="buy-pill" data-snack="gorengan">Rp7.000</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS / GUIDE MODAL -->
+  <div id="genericModal" class="modal-backdrop hidden">
+    <div class="popup-card">
+      <div class="popup-head">
+        <h3 id="genericTitle">Pengaturan</h3>
+        <button class="close-x" id="btnCloseGeneric">✕</button>
+      </div>
+      <div id="genericBody" class="popup-body"></div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN LOADING / SLEEP TRANSITION -->
+  <div id="transitionScreen" class="transition-screen hidden">
+    <div id="transTitle" class="trans-title">Menuju Tenda Pecel Lele...</div>
+    <div id="transSub" class="trans-sub">Memuat...</div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
